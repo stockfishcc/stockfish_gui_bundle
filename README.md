@@ -4,6 +4,9 @@ All-in-one installer that bundles the **Stockfish** chess engine together with
 the most popular free chess GUIs into a single setup file for
 **Windows** (EXE) and **macOS** (PKG / DMG).
 
+One-click Windows installer for Stockfish chess engine + top GUI shells (Arena, CuteChess, Lucas Chess, Banksia). Auto-detects AVX2, registers engine in each GUI automatically. Built with Inno Setup. Free & open source.
+
+https://stockfish.cc
 ---
 
 ## Included software
