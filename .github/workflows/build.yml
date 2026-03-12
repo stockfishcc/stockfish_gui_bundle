@@ -1,0 +1,138 @@
+name: Build Stockfish Chess Bundle
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number (e.g. 1.0.0)"
+        required: false
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+env:
+  APP_VERSION: ${{ github.event.inputs.version || '1.0.0' }}
+
+jobs:
+  # =========================================================================
+  # Windows installer (Inno Setup)
+  # =========================================================================
+  build-windows:
+    name: Windows Installer
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate installer assets
+        run: python windows/generate_assets.py
+
+      - name: Download components
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python build.py --platform windows --download-only
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Build installer
+        run: |
+          $env:PATH += ";C:\Program Files (x86)\Inno Setup 6"
+          python build.py --platform windows
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: build/output/*.exe
+          if-no-files-found: error
+
+  # =========================================================================
+  # macOS installer (PKG + DMG)
+  # =========================================================================
+  build-macos:
+    name: macOS Installer
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download components
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python build.py --platform macos --download-only
+
+      - name: Build installer
+        run: python build.py --platform macos
+
+      - name: Upload macOS installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-installer
+          path: |
+            build/output/*.pkg
+            build/output/*.dmg
+          if-no-files-found: error
+
+  # =========================================================================
+  # Create GitHub Release (only on tag push)
+  # =========================================================================
+  release:
+    name: Create Release
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Download Windows artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: artifacts/
+
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-installer
+          path: artifacts/
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Stockfish Chess Bundle ${{ github.ref_name }}"
+          body: |
+            ## Stockfish Chess Bundle ${{ github.ref_name }}
+
+            All-in-one installer with the Stockfish chess engine and popular chess GUIs.
+
+            ### Windows
+            Download the `.exe` installer. It includes:
+            - Stockfish engine
+            - Arena Chess GUI
+            - Cute Chess
+            - Tarrasch Chess GUI
+            - En Croissant
+            - SCID vs. PC
+
+            ### macOS
+            Download the `.pkg` installer (or `.dmg`). It includes:
+            - Stockfish engine
+            - Cute Chess
+            - En Croissant
+            - SCID vs. PC
+          files: artifacts/*
+          draft: false
+          prerelease: false

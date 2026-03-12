@@ -1,0 +1,42 @@
+Stockfish Chess Bundle — License Information
+=============================================
+
+This bundle contains the following software. Each component retains
+its original license.
+
+1. Stockfish Chess Engine
+   License: GNU General Public License v3.0
+   Website: https://stockfishchess.org
+   Source:  https://github.com/official-stockfish/Stockfish
+
+2. Arena Chess GUI
+   License: Freeware
+   Website: http://www.playwitharena.de
+
+3. Cute Chess
+   License: GNU General Public License v3.0
+   Website: https://cutechess.com
+   Source:  https://github.com/cutechess/cutechess
+
+4. Tarrasch Chess GUI
+   License: MIT License
+   Website: https://triplehappy.com
+   Source:  https://github.com/billforsternz/tarrasch-chess-gui
+
+5. En Croissant
+   License: GNU General Public License v3.0
+   Website: https://encroissant.org
+   Source:  https://github.com/franciscoBSalgueiro/en-croissant
+
+6. SCID vs. PC
+   License: GNU General Public License v2.0
+   Website: https://scidvspc.sourceforge.net
+
+7. Lucas Chess
+   License: GNU General Public License v3.0
+   Website: https://lucaschess.pythonanywhere.com
+   Source:  https://github.com/lukasmonk/lucaschessR2
+
+---------------------------------------------
+By installing this bundle you agree to the respective license terms
+of each included component.
